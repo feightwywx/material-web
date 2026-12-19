@@ -59,13 +59,13 @@ export class SegmentedButtonSet extends segmentedButtonSetBaseClass {
     // Single-select segmented buttons are not unselectable.
     if (!selected) return;
 
-    this.buttons[index].selected = true;
-    this.emitSelectionEvent(index);
     // Deselect all other buttons for single-select.
     for (let i = 0; i < this.buttons.length; i++) {
       if (i === index) continue;
       this.buttons[i].selected = false;
     }
+    this.buttons[index].selected = true;
+    this.emitSelectionEvent(index);
   }
 
   private handleSegmentedButtonInteraction(event: CustomEvent) {

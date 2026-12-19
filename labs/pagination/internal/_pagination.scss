@@ -1,0 +1,174 @@
+//
+// Copyright 2026 Google LLC
+// SPDX-License-Identifier: Apache-2.0
+//
+
+// go/keep-sorted start
+@use 'sass:list';
+@use 'sass:map';
+// go/keep-sorted end
+// go/keep-sorted start
+@use '../../../tokens';
+// go/keep-sorted end
+
+$supported-tokens: (
+  'active-color',
+  'active-container-color',
+  'hover-container-color',
+  'item-color',
+);
+
+@mixin theme($tokens) {
+  @each $token, $value in $tokens {
+    @if list.index($supported-tokens, $token) == null {
+      @error 'Token `#{$token}` is not a supported token.';
+    }
+
+    @if $value {
+      --md-pagination-#{$token}: #{$value};
+    }
+  }
+}
+
+@mixin styles() {
+  $md-sys-color: tokens.md-sys-color-values-light();
+  $md-sys-typescale: tokens.md-sys-typescale-values();
+  $md-sys-motion: tokens.md-sys-motion-values();
+
+  :host {
+    --_active-color: var(
+      --md-pagination-active-color,
+      #{map.get($md-sys-color, 'on-secondary-container')}
+    );
+    --_active-container-color: var(
+      --md-pagination-active-container-color,
+      #{map.get($md-sys-color, 'secondary-container')}
+    );
+    --_hover-container-color: var(
+      --md-pagination-hover-container-color,
+      #{map.get($md-sys-color, 'on-surface')}
+    );
+    --_item-color: var(
+      --md-pagination-item-color,
+      #{map.get($md-sys-color, 'on-surface-variant')}
+    );
+    --_focus-color: #{map.get($md-sys-color, 'primary')};
+    --_disabled-opacity: 0.38;
+    --_item-size: 48px;
+    --_visual-size: 40px;
+    --_label-large-size: #{map.get($md-sys-typescale, 'label-large-size')};
+    --_label-large-line-height: #{map.get(
+        $md-sys-typescale,
+        'label-large-line-height'
+      )};
+    --_label-large-weight: #{map.get($md-sys-typescale, 'label-large-weight')};
+    --_label-large-font: #{map.get($md-sys-typescale, 'label-large-font')};
+    --_motion-short: #{map.get($md-sys-motion, 'duration-short3')};
+    --_motion-standard: #{map.get($md-sys-motion, 'easing-standard')};
+
+    display: block;
+  }
+
+  .md3-pagination {
+    align-items: center;
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+  }
+
+  .md3-pagination__item {
+    align-items: center;
+    appearance: none;
+    background: none;
+    border: none;
+    border-radius: 50%;
+    box-sizing: border-box;
+    color: var(--_item-color);
+    cursor: pointer;
+    display: inline-flex;
+    font-family: var(--_label-large-font);
+    font-size: var(--_label-large-size);
+    font-weight: var(--_label-large-weight);
+    block-size: var(--_item-size);
+    inline-size: var(--_item-size);
+    justify-content: center;
+    line-height: var(--_label-large-line-height);
+    margin: 0;
+    outline: none;
+    padding: 4px;
+    position: relative;
+    text-decoration: none;
+    -webkit-tap-highlight-color: transparent;
+
+    &::-moz-focus-inner {
+      border: 0;
+      padding: 0;
+    }
+
+    &:hover:not(:disabled) .md3-pagination__visual {
+      background-color: color-mix(
+        in srgb,
+        var(--_hover-container-color) 8%,
+        transparent
+      );
+    }
+
+    &:focus-visible {
+      outline: 2px solid var(--_focus-color);
+      outline-offset: -2px;
+    }
+
+    &:disabled {
+      cursor: default;
+      opacity: var(--_disabled-opacity);
+      pointer-events: none;
+    }
+  }
+
+  .md3-pagination__visual {
+    align-items: center;
+    border-radius: 20px;
+    block-size: var(--_visual-size);
+    display: inline-flex;
+    inline-size: var(--_visual-size);
+    justify-content: center;
+    transition: background-color var(--_motion-short)
+      var(--_motion-standard);
+  }
+
+  .md3-pagination__sr-only {
+    block-size: 1px;
+    clip: rect(0, 0, 0, 0);
+    clip-path: inset(50%);
+    inline-size: 1px;
+    margin: -1px;
+    overflow: hidden;
+    padding: 0;
+    position: absolute;
+    white-space: nowrap;
+  }
+
+  .md3-pagination__item--current .md3-pagination__visual {
+    background-color: var(--_active-container-color);
+    color: var(--_active-color);
+  }
+
+  svg {
+    fill: currentColor;
+    block-size: 24px;
+    inline-size: 24px;
+  }
+
+  @media (forced-colors: active) {
+    .md3-pagination__item--current .md3-pagination__visual {
+      background-color: Highlight;
+      color: HighlightText;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .md3-pagination__visual {
+      transition: none;
+    }
+  }
+}

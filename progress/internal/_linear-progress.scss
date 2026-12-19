@@ -332,4 +332,32 @@ $_indeterminate-duration: 2s;
     // TODO(b/296262544): fix dots not being CanvasText. This need a refactor,
     // since background gradiants are not displayed in HCM.
   }
+
+  @media (prefers-reduced-motion: reduce) {
+    .bar,
+    .inactive-track {
+      transition: none;
+    }
+
+    .dots {
+      animation: none;
+    }
+
+    // Indeterminate progress becomes a static, solid bar.
+    .indeterminate .primary-bar {
+      animation: none;
+      inset-inline-start: 0;
+    }
+
+    .indeterminate .secondary-bar,
+    .indeterminate.four-color .secondary-bar {
+      animation: none;
+      display: none;
+    }
+
+    .indeterminate .primary-bar > .bar-inner,
+    .indeterminate.four-color .primary-bar > .bar-inner {
+      animation: none;
+    }
+  }
 }

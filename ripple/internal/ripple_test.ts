@@ -30,6 +30,50 @@ interface WithState {
   state: number;
 }
 
+interface FakeMediaQueryList extends MediaQueryList {
+  setMatches(matches: boolean): void;
+}
+
+function createFakeMediaQueryList(initialMatches: boolean): FakeMediaQueryList {
+  let matches = initialMatches;
+  const listeners = new Set<(event: MediaQueryListEvent) => void>();
+  const mediaQueryList = {
+    get matches() {
+      return matches;
+    },
+    media: '(prefers-reduced-motion: reduce)',
+    onchange: null as ((this: MediaQueryList, event: MediaQueryListEvent) => unknown) | null,
+    addListener() {},
+    removeListener() {},
+    addEventListener(
+      _type: string,
+      listener: EventListenerOrEventListenerObject,
+    ) {
+      listeners.add(listener as (event: MediaQueryListEvent) => void);
+    },
+    removeEventListener(
+      _type: string,
+      listener: EventListenerOrEventListenerObject,
+    ) {
+      listeners.delete(listener as (event: MediaQueryListEvent) => void);
+    },
+    dispatchEvent() {
+      return false;
+    },
+    setMatches(nextMatches: boolean) {
+      matches = nextMatches;
+      const event = {
+        matches,
+        media: mediaQueryList.media,
+      } as MediaQueryListEvent;
+      for (const listener of listeners) {
+        listener(event);
+      }
+    },
+  };
+  return mediaQueryList as unknown as FakeMediaQueryList;
+}
+
 describe('Ripple', () => {
   const env = new Environment();
 
@@ -128,6 +172,52 @@ describe('Ripple', () => {
       await harness.clickWithKeyboard();
       await env.waitForStability();
       expect((instance as unknown as WithState).state).toBe(STATE_INACTIVE);
+    });
+  });
+
+  describe('reduced motion', () => {
+    it('keeps static hover and pressed states without playing the ripple animation', async () => {
+      const mediaQueryList = createFakeMediaQueryList(true);
+      spyOn(window, 'matchMedia').and.returnValue(mediaQueryList);
+      const {harness, surface} = await setupTest();
+      const animateSpy = spyOn(surface, 'animate');
+
+      await harness.startClickWithMouse();
+      await env.waitForStability();
+
+      expect(animateSpy).not.toHaveBeenCalled();
+      expect(surface).toHaveClass(RippleStateClasses.HOVERED);
+      expect(surface).toHaveClass(RippleStateClasses.PRESSED);
+
+      await harness.endClickWithMouse();
+      await env.waitForStability();
+
+      expect(surface).not.toHaveClass(RippleStateClasses.PRESSED);
+    });
+
+    it('reacts to runtime changes to prefers-reduced-motion', async () => {
+      const mediaQueryList = createFakeMediaQueryList(false);
+      spyOn(window, 'matchMedia').and.returnValue(mediaQueryList);
+      const {harness, surface} = await setupTest();
+      const animateSpy = spyOn(surface, 'animate');
+
+      await harness.startClickWithMouse();
+      expect(animateSpy).toHaveBeenCalledTimes(1);
+      await harness.endClickWithMouse();
+      await env.waitForStability();
+
+      mediaQueryList.setMatches(true);
+      await harness.startClickWithMouse();
+      await env.waitForStability();
+      expect(animateSpy).toHaveBeenCalledTimes(1);
+      expect(surface).toHaveClass(RippleStateClasses.PRESSED);
+      await harness.endClickWithMouse();
+      await env.waitForStability();
+
+      mediaQueryList.setMatches(false);
+      await harness.startClickWithMouse();
+      expect(animateSpy).toHaveBeenCalledTimes(2);
+      await harness.endClickWithMouse();
     });
   });
 });

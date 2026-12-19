@@ -178,6 +178,11 @@ md-ripple.unbounded {
 
 Ripples are visual components and do not have assistive technology requirements.
 
+When the user prefers reduced motion (`prefers-reduced-motion: reduce`), ripples
+skip the expanding ripple animation and keep static hover and pressed state
+layers instead. This preference is observed at runtime, including changes made
+while the component is mounted.
+
 ## Theming
 
 Ripples support [Material theming](../theming/README.md) and can be customized

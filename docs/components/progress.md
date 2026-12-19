@@ -143,6 +143,10 @@ Add an
 [`aria-label`](https://developer.mozilla.org/en-US/docs/Web/Accessibility/ARIA/Attributes/aria-label)<!-- {.external} -->
 attribute to progress indicators to give them a descriptive name.
 
+When the user prefers reduced motion (`prefers-reduced-motion: reduce`), linear
+indeterminate progress is shown as a static solid bar instead of an animation.
+Determinate progress keeps displaying the current value.
+
 ```html
 <md-circular-progress value="0.5" aria-label="Page refresh progress"></md-circular-progress>
 

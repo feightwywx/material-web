@@ -123,6 +123,7 @@ export class Ripple extends LitElement implements Attachable {
   @state() private pressed = false;
 
   @query('.surface') private readonly mdRoot!: HTMLElement | null;
+  private reducedMotionMediaQuery: MediaQueryList | null = null;
   private rippleSize = '';
   private rippleScale = '';
   private initialSize = 0;
@@ -147,6 +148,24 @@ export class Ripple extends LitElement implements Attachable {
     // Needed for VoiceOver, which will create a "group" if the element is a
     // sibling to other content.
     this.setAttribute('aria-hidden', 'true');
+    if (!isServer) {
+      this.reducedMotionMediaQuery = window.matchMedia(
+        '(prefers-reduced-motion: reduce)',
+      );
+      this.reducedMotionMediaQuery.addEventListener?.(
+        'change',
+        this.handleReducedMotionChange,
+      );
+    }
+  }
+
+  override disconnectedCallback() {
+    super.disconnectedCallback();
+    this.reducedMotionMediaQuery?.removeEventListener?.(
+      'change',
+      this.handleReducedMotionChange,
+    );
+    this.reducedMotionMediaQuery = null;
   }
 
   protected override render() {
@@ -348,6 +367,13 @@ export class Ripple extends LitElement implements Attachable {
 
     this.pressed = true;
     this.growAnimation?.cancel();
+    if (this.reducedMotionMediaQuery?.matches) {
+      // Keep the static pressed state layer, but do not play the expanding
+      // ripple animation.
+      this.growAnimation = undefined;
+      return;
+    }
+
     this.determineRippleSize();
     const {startPoint, endPoint} =
       this.getTranslationCoordinates(positionEvent);
@@ -435,6 +461,16 @@ export class Ripple extends LitElement implements Attachable {
   private isTouch({pointerType}: PointerEvent) {
     return pointerType === 'touch';
   }
+
+  private readonly handleReducedMotionChange = (
+    event: MediaQueryListEvent,
+  ) => {
+    if (event.matches) {
+      if (this.state === State.INACTIVE) this.pressed = false;
+      this.growAnimation?.cancel();
+      this.growAnimation = undefined;
+    }
+  };
 
   /** @private */
   async handleEvent(event: Event) {

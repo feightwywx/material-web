@@ -16,7 +16,8 @@
 
 $_curve: animation.$standard-easing;
 $_delay: 0s;
-$_transition-duration: 0.25s;
+$_open-duration: 225ms;
+$_close-duration: 195ms;
 
 $_reference: (
   'container-color': #fff,
@@ -26,8 +27,8 @@ $_reference: (
   // b/216384393 - Temporary existing token to use for shadow color
   'divider-color': #000,
   'modal-container-elevation': 1,
-  'scrim-color': null,
-  'scrim-opacity': 0.04,
+  'scrim-color': #000,
+  'scrim-opacity': 0.32,
   'standard-container-elevation': 0,
 );
 
@@ -53,6 +54,8 @@ $_reference: (
       --_#{$token}: var(--md-navigation-drawer-modal-#{$token}, #{$value});
     }
 
+    display: contents;
+
     @include elevation.theme(
       (
         'level': var(--_modal-container-elevation),
@@ -60,23 +63,60 @@ $_reference: (
     );
   }
 
+  .md3-navigation-drawer-modal-dialog {
+    background: transparent;
+    border: none;
+    box-sizing: border-box;
+    display: none;
+    height: 100%;
+    inset: 0;
+    justify-content: flex-end;
+    margin: 0;
+    max-height: none;
+    max-width: none;
+    outline: none;
+    overflow: hidden;
+    padding: 0;
+    position: fixed;
+    width: 100%;
+    --_container-width: min(var(--md-navigation-drawer-modal-container-width, 360px), calc(100vw - 16px));
+  }
+
+  .md3-navigation-drawer-modal-dialog[open] {
+    display: flex;
+  }
+
+  .md3-navigation-drawer-modal-dialog--pivot-at-start {
+    justify-content: flex-start;
+  }
+
+  .md3-navigation-drawer-modal-dialog::backdrop {
+    background-color: var(--_scrim-color);
+    opacity: 0;
+    transition: opacity $_close-duration $_curve $_delay;
+  }
+
+  :host([opened]) .md3-navigation-drawer-modal-dialog::backdrop {
+    opacity: var(--_scrim-opacity);
+    transition-duration: $_open-duration;
+  }
+
   .md3-navigation-drawer-modal {
-    bottom: 0;
     box-sizing: border-box;
     display: flex;
     justify-content: flex-end;
     overflow: hidden;
-    position: absolute;
-    top: 0;
+    position: relative;
     inline-size: 0;
+    block-size: 100%;
+    flex: 0 0 auto;
+    padding: 0;
 
-    transition: inline-size $_transition-duration $_curve $_delay,
-      visibility $_delay $_curve $_transition-duration;
+    transition: inline-size $_close-duration $_curve $_delay;
   }
 
   .md3-navigation-drawer-modal--opened {
-    transition: inline-size $_transition-duration $_curve $_delay,
-      visibility $_delay $_curve $_delay;
+    transition: inline-size $_open-duration $_curve $_delay;
   }
 
   .md3-navigation-drawer-modal--pivot-at-start {
@@ -87,24 +127,38 @@ $_reference: (
     display: flex;
     flex-direction: column;
     position: relative;
+    z-index: 1;
+  }
+
+  md-elevation {
+    z-index: 0;
   }
 
   .md3-navigation-drawer-modal__scrim {
+    // Pointer-catching surface for backdrop clicks. The visible scrim is the
+    // native dialog's ::backdrop pseudo-element.
     inset: 0;
-    opacity: 0;
     position: absolute;
-    visibility: hidden;
-    background-color: var(--_scrim-color);
-
-    transition: opacity $_transition-duration $_curve $_delay,
-      visibility $_delay $_curve $_transition-duration;
+    z-index: 0;
   }
 
-  .md3-navigation-drawer-modal--scrim-visible {
-    visibility: visible;
-    opacity: var(--_scrim-opacity);
+  @starting-style {
+    .md3-navigation-drawer-modal-dialog[open]
+      .md3-navigation-drawer-modal--opened {
+      inline-size: 0;
+    }
 
-    transition: opacity $_transition-duration $_curve $_delay,
-      visibility $_delay $_curve $_delay;
+    :host([opened]) .md3-navigation-drawer-modal-dialog[open]::backdrop {
+      opacity: 0;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .md3-navigation-drawer-modal,
+    .md3-navigation-drawer-modal--opened,
+    .md3-navigation-drawer-modal-dialog::backdrop,
+    :host([opened]) .md3-navigation-drawer-modal-dialog::backdrop {
+      transition: none;
+    }
   }
 }

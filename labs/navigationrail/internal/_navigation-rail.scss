@@ -1,0 +1,72 @@
+//
+// Copyright 2026 Google LLC
+// SPDX-License-Identifier: Apache-2.0
+//
+
+// go/keep-sorted start
+@use 'sass:list';
+@use 'sass:map';
+// go/keep-sorted end
+// go/keep-sorted start
+@use '../../../tokens';
+// go/keep-sorted end
+
+$supported-tokens: (
+  'container-color',
+  'container-width',
+);
+
+@mixin theme($tokens) {
+  @each $token, $value in $tokens {
+    @if list.index($supported-tokens, $token) == null {
+      @error 'Token `#{$token}` is not a supported token.';
+    }
+
+    @if $value {
+      --md-navigation-rail-#{$token}: #{$value};
+    }
+  }
+}
+
+@mixin styles() {
+  $md-sys-color: tokens.md-sys-color-values-light();
+
+  :host {
+    --_container-color: var(
+      --md-navigation-rail-container-color,
+      #{map.get($md-sys-color, 'surface')}
+    );
+    --_container-width: var(--md-navigation-rail-container-width, 80px);
+
+    box-sizing: border-box;
+    display: flex;
+    inline-size: var(--_container-width);
+  }
+
+  .md3-navigation-rail {
+    align-items: center;
+    background-color: var(--_container-color);
+    block-size: 100%;
+    box-sizing: border-box;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    inline-size: var(--_container-width);
+    min-block-size: 100%;
+    overflow-y: auto;
+    padding-block: 12px;
+  }
+
+  .md3-navigation-rail__items,
+  .md3-navigation-rail__bottom {
+    align-items: center;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    inline-size: 100%;
+  }
+
+  .md3-navigation-rail__bottom {
+    margin-block-start: auto;
+  }
+}

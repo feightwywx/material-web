@@ -89,4 +89,19 @@
     opacity: map.get($tokens, 'pressed-opacity');
     transition-duration: 105ms;
   }
+
+  @media (prefers-reduced-motion: reduce) {
+    .surface {
+      &::before,
+      &::after {
+        transition: none;
+      }
+
+      // Use a static pressed state layer instead of the expanding ripple.
+      &::after {
+        background: map.get($tokens, 'pressed-color');
+        inset: 0;
+      }
+    }
+  }
 }
