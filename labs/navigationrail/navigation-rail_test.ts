@@ -132,6 +132,52 @@ describe('md-navigation-rail', () => {
     ).toBeTrue();
   });
 
+  it('limits the state layers to the icon while keeping the full control interactive', async () => {
+    const {rail} = await setupTest();
+    for (const item of rail.items.slice(0, 2)) {
+      const root = item.renderRoot;
+      const ripple = root.querySelector('md-ripple')!;
+      const icon = root.querySelector('.md3-navigation-rail-item__icon-container')!;
+      const rect = icon.getBoundingClientRect();
+      expect(ripple.control).toBe(root.querySelector<HTMLElement>('a, button'));
+      expect(ripple.getBoundingClientRect().toJSON()).toEqual(rect.toJSON());
+      expect(rect.width).toBe(56);
+      expect(rect.height).toBe(32);
+      expect(rect.bottom).toBeLessThan(
+        root.querySelector('.md3-navigation-rail-item__label')!.getBoundingClientRect().top,
+      );
+    }
+  });
+
+  it('expands and collapses the indicator around the icon center', async () => {
+    const {rail} = await setupTest(1);
+    const root = rail.items[0].renderRoot;
+    const indicator = root.querySelector('.md3-navigation-rail-item__indicator')!;
+    const icon = root.querySelector('.md3-navigation-rail-item__icon-container')!;
+    const rect = icon.getBoundingClientRect();
+    expect(indicator.getBoundingClientRect().width).toBe(0);
+    for (const index of [0, 1]) {
+      rail.activeIndex = index;
+      await rail.updateComplete;
+      await rail.items[0].updateComplete;
+      const animations = indicator.getAnimations();
+      if (!matchMedia('(prefers-reduced-motion: reduce)').matches) {
+        const scale = animations.find(
+          (a) => a instanceof CSSTransition && a.transitionProperty === 'transform',
+        )!;
+        scale.pause();
+        scale.currentTime = 50;
+        const mid = indicator.getBoundingClientRect();
+        expect(mid.width).toBeGreaterThan(0);
+        expect(mid.width).toBeLessThan(rect.width);
+        expect(mid.x + mid.width / 2).toBeCloseTo(rect.x + rect.width / 2);
+        expect(mid.height).toBe(rect.height);
+      }
+      animations.forEach((animation) => animation.finish());
+      expect(indicator.getBoundingClientRect().width).toBe(index === 0 ? 56 : 0);
+    }
+  });
+
   it('sizes the rail at 80px and the active indicator at 56x32', () => {
     const railCss = getStyleText(MdNavigationRail.styles);
     const itemCss = getStyleText(MdNavigationRailItem.styles);

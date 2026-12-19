@@ -75,15 +75,14 @@ export class NavigationRailItem extends navigationRailItemBaseClass {
     };
     const content = html`
       <md-focus-ring part="focus-ring" inward></md-focus-ring>
-      <md-ripple
-        ?disabled=${this.disabled}
-        class="md3-navigation-rail-item__ripple"></md-ripple>
-      <span
-        class="md3-navigation-rail-item__indicator"
-        aria-hidden="true"></span>
       <span
         class="md3-navigation-rail-item__icon-container"
         aria-hidden="true">
+        <span class="md3-navigation-rail-item__indicator"></span>
+        <md-ripple
+          for="control"
+          ?disabled=${this.disabled}
+          class="md3-navigation-rail-item__ripple"></md-ripple>
         <span
           class="md3-navigation-rail-item__icon md3-navigation-rail-item__icon--inactive">
           <slot name="inactive-icon"></slot>
@@ -102,6 +101,7 @@ export class NavigationRailItem extends navigationRailItemBaseClass {
 
     if (this.href) {
       return html`<a
+        id="control"
         class="md3-navigation-rail-item ${classMap(classes)}"
         href=${safeHref(this.href)}
         target=${this.target || nothing}
@@ -118,6 +118,7 @@ export class NavigationRailItem extends navigationRailItemBaseClass {
     }
 
     return html`<button
+      id="control"
       type="button"
       class="md3-navigation-rail-item ${classMap(classes)}"
       ?disabled=${this.disabled}
